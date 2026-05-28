@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIZZ PLAY MINI GAME</title>
+    <style>
+        :root {
+            --primary: #ff0055;
+            --secondary: #00ddff;
+            --bg: #0f0f15;
+            --card-bg: #1a1a25;
+            --text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff0055, #7700ff);
+            width: 100%;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(255, 0, 85, 0.4);
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 3px 3px 0px #000;
+        }
+
+        .back-btn {
+            margin-top: 15px;
+            background: white;
+            color: #ff0055;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #eee;
+            transform: scale(1.05);
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 900px;
+            padding: 30px 20px;
+        }
+
+        /* Menu Grid */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--secondary);
+            box-shadow: 0 10px 25px rgba(0, 221, 255, 0.3);
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .game-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: var(--secondary);
+        }
+
+        /* Game Sections */
+        .game-section {
+            display: none;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            animation: slideUp 0.4s ease;
+        }
+
+        .game-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* UI Elements */
+        .btn-game {
+            background: linear-gradient(45deg, var(--primary), #ff5500);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 5px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-game:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid var(--secondary);
+            background: #0f0f15;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            text-align: center;
+        }
+
+        .result-display {
+            margin-top: 25px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-height: 40px;
+            color: var(--secondary);
+        }
+
+        /* Tic Tac Toe Grid */
+        .ttt-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            gap: 10px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .ttt-cell {
+            width: 80px;
+            height: 80px;
+            background: #0f0f15;
+            border: 2px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+        .ttt-cell:hover { background: #222; }
+
+        /* Snake Canvas */
+        canvas {
+            border: 4px solid var(--secondary);
+            border-radius: 10px;
+            background: #000;
+            box-shadow: 0 0 20px var(--secondary);
+        }
+
+        /* Memory Game Grid */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            gap: 10px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .memory-card {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            cursor: pointer;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transform: rotateY(0deg);
+            transition: 05s;
+        }
+        .memory-card.flipped {
+            background: white;
+            color: black;
+        }
+        .memory-card.matched {
+            background: #00ff00;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s linear 0.5s, opacity 0.5s linear;
+        }
+
+        footer {
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Rizz Play Mini Game</h1>
+        <button class="back-btn" onclick="showMenu()" id="backBtn">⬅ Kembali ke Menu</button>
+    </header>
+
+    <main>
+        <!-- MENU UTAMA -->
+        <div id="menu" class="game-grid">
+            <div class="game-card" onclick="openGame('suwit')">
+                <span class="card-icon">✊✋✌</span>
+                <h3>Suwit</h3>
+                <p>Kertas Gunting Batu</p>
+            </div>
+            <div class="game-card" onclick="openGame('tebak')">
+                <span class="card-icon">🔢</span>
+                <h3>Tebak Angka</h3>
+                <p>Range 1-100</p>
+            </div>
+            <div class="game-card" onclick="openGame('ttt')">
+                <span class="card-icon">⭕❌</span>
+                <h3>Tic Tac Toe</h3>
+                <p>2 Player</p>
+            </div>
+            <div class="game-card" onclick="openGame('snake')">
+                <span class="card-icon">🐍</span>
+                <h3>Snake</h3>
+                <p>Ular Makan Makan</p>
+            </div>
+            <div class="game-card" onclick="openGame('memory')">
+                <span class="card-icon">🃏</span>
+                <h3>Memory</h3>
+                <p>Kartu Pasangan</p>
+            </div>
+        </div>
+
+        <!-- GAME 1: SUWIT -->
+        <div id="game-suwit" class="game-section">
+            <h2>✊ Suit VS Komputer ✌</h2>
+            <p>Pilih senjata kamu:</p>
+            <div style="margin-top: 20px;">
+                <button class="btn-game" onclick="playSuwit('batu')">✊ Batu</button>
+                <button class="btn-game" onclick="playSuwit('kertas')">✋ Kertas</button>
+                <button class="btn-game" onclick="playSuwit('gunting')">✌ Gunting</button>
+            </div>
+            <div class="result-display" id="res-suwit"></div>
+        </div>
+
+        <!-- GAME 2: TEBAK ANGKA -->
+        <div id="game-tebak" class="game-section">
+            <h2>🔢 Tebak Angka Rahasia</h2>
+            <p>Komputer sudah memilih angka 1-100</p>
+            <input type="number" id="inputAngka" placeholder="Masukkan angka" style="margin-top: 20px; width: 200px;">
+            <br>
+            <button class="btn-game" onclick="cekAngka()">Tebak!</button>
+            <div class="result-display" id="res-tebak">Kesempatan: 10x</div>
+        </div>
+
+        <!-- GAME 3: TIC TAC TOE -->
+        <div id="game-ttt" class="game-section">
+            <h2>⭕ Tic Tac Toe ❌</h2>
+            <p>Giliran: <span id="ttt-turn" style="color:var(--primary); font-weight:bold;">X</span></p>
+            <div class="ttt-grid">
+                <div class="ttt-cell" id="c0" onclick="move(0)"></div>
+                <div class="ttt-cell" id="c1" onclick="move(1)"></div>
+                <div class="ttt-cell" id="c2" onclick="move(2)"></div>
+                <div class="ttt-cell" id="c3" onclick="move(3)"></div>
+                <div class="ttt-cell" id="c4" onclick="move(4)"></div>
+                <div class="ttt-cell" id="c5" onclick="move(5)"></div>
+                <div class="ttt-cell" id="c6" onclick="move(6)"></div>
+                <div class="ttt-cell" id="c7" onclick="move(7)"></div>
+                <div class="ttt-cell" id="c8" onclick="move(8)"></div>
+            </div>
+            <div class="result-display" id="res-ttt"></div>
+            <button class="btn-game" onclick="resetTTT()">ulang Game</button>
+        </div>
+
+        <!-- GAME 4: SNAKE -->
+        <div id="game-snake" class="game-section">
+            <h2>🐍 Snake Game</h2>
+            <p>Gunakan tombol Panah pada Keyboard</p>
+            <canvas id="snakeCanvas" width="300" height="300" style="margin-top: 20px;"></canvas>
+            <div class="result-display" id="res-snake">Score: 0</div>
+            <button class="btn-game" onclick="resetSnake()">Mulai/Ulang</button>
+        </div>
+
+        <!-- GAME 5: MEMORY -->
+        <div id="game-memory" class="game-section">
+            <h2>🃏 Memory Card</h2>
+            <p>Cocokkan pasangan kartu!</p>
+            <div class="memory-grid" id="memoryBoard"></div>
+            <div class="result-display" id="res-memory"></div>
+        </div>
+
+    </main>
+
+    <footer>
+        &copy; 2023 Rizz Play Mini Game | Have Fun!
+    </footer>
+
+    <script>
+        // === NAVIGASI ===
+        function showMenu() {
+            document.getElementById('menu').style.display = 'grid';
+            document.getElementById('backBtn').style.display = 'none';
+            document.querySelectorAll('.game-section').forEach(e => e.classList.remove('active'));
+            stopSnake(); // Hentikan game snake jika bermain
+        }
+
+        function openGame(game) {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('backBtn').style.display = 'inline-block';
+            document.getElementById('game-' + game).classList.add('active');
+            
+            if(game === 'tebak') resetTebak();
+            if(game === 'memory') initMemory();
+            if(game === 'snake') resetSnake();
+        }
+
+        // === GAME 1: SUWIT ===
+        let options = ['batu', 'kertas', 'gunting'];
+        function playSuwit(pil) {
+            let com = options[Math.floor(Math.random() * 3)];
+            let txt = `Kamu: ${pil.toUpperCase()} | Comp: ${com.toUpperCase()}<br>`;
+            let res = document.getElementById('res-suwit');
+            
+            if(pil === com) {
+                txt += "HASIL: SERI!";
+                res.style.color = "white";
+            } else if(
+                (pil === 'batu' && com === 'gunting') ||
+                (pil === 'kertas' && com === 'batu') ||
+                (pil === 'gunting' && com === 'kertas')
+            ) {
+                txt += "HASIL: KAMU MENANG! 🎉";
+                res.style.color = "#00ff00";
+            } else {
+                txt += "HASIL: KAMU KALAH! 😞";
+                res.style.color = "#ff0055";
+            }
+            res.innerHTML = txt;
+        }
+
+        // === GAME 2: TEBAK ANGKA ===
+        let secret, chance;
+        function resetTebak() {
+            secret = Math.floor(Math.random() * 100) + 1;
+            chance = 10;
+            document.getElementById('res-tebak').innerText = "Kesempatan: 10x";
+            document.getElementById('inputAngka').value = "";
+        }
+        function cekAngka() {
+            let val = parseInt(document.getElementById('inputAngka').value);
+            let res = document.getElementById('res-tebak');
+            if(!val || val < 1 || val > 100) {
+                res.innerText = "輸入 angka 1-100!";
+                return;
+            }
+            chance--;
+            if(val === secret) {
+                res.innerHTML = `<span style="color:#00ff00">BENAR! Angkanya ${secret}</span>`;
+            } else if(chance === 0) {
+                res.innerHTML = `<span style="color:#ff0055">GAME OVER! Angka: ${secret}</span>`;
+                chance = 0;
+            } else if(val < secret) {
+                res.innerText = `Terlalu KECIL! Sisa: ${chance}x`;
+            } else {
+                res.innerText = `Terlalu BESAR! Sisa: ${chance}x`;
+            }
+        }
+
+        // === GAME 3: TIC TAC TOE ===
+        let board = ["", "", "", "", "", "", "", "", "", ""];
+        let turn = "X";
+        let gameActive = true;
+        
+        const winCond = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+        function move(idx) {
+            if(board[idx] !== "" || !gameActive) return;
+            board[idx] = turn;
+            document.getElementById('c'+idx).innerText = turn;
+            checkWinTTT();
+            turn = turn === "X" ? "O" : "X";
+            document.getElementById('ttt-turn').innerText = turn;
+        }
+
+        function checkWinTTT() {
+            let win = false;
+            for(let w of winCond) {
+                if(board[w[0]] && board[w[0]] === board[w[1]] && board[w[1]] === board[w[2]]) {
+                    win = true;
+                    break;
+                }
+            }
+            let res = document.getElementById('res-ttt');
+            if(win) {
+                res.innerHTML = `<span style="color:#00ff00">PLAYER ${turn} MENANG!</span>`;
+                gameActive = false;
+            } else if(!board.includes("")) {
+                res.innerText = "SERI!";
+                gameActive = false;
+            }
+        }
+
+        function resetTTT() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            turn = "X"; gameActive = true;
+            document.getElementById('ttt-turn').innerText = "X
